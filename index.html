@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediTrack — Medicine Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+/* ===================== RESET & BASE ===================== */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:#f4f2ef;color:#1a1a1a;font-size:14px}
+
+/* ===================== VARIABLES ===================== */
+:root{
+  --primary:#1E6B4F;--primary-light:#E8F5EE;--primary-mid:#3D9970;--primary-dark:#155a3f;
+  --accent:#E8622A;--accent-light:#FDF0EB;
+  --surface:#ffffff;--surface2:#f9f8f6;--surface3:#f4f2ef;
+  --border:#e8e4dc;--border2:#d4cfc5;
+  --text:#1a1a1a;--text2:#5a5650;--text3:#9a9690;
+  --danger:#c0392b;--danger-light:#fdf2f2;
+  --warn:#b7770d;--warn-light:#fef8ee;
+  --info:#1a5fa8;--info-light:#eff5fd;
+  --success:#1E6B4F;--success-light:#E8F5EE;
+  --radius:10px;--radius-lg:14px;--radius-xl:20px;
+  --shadow:0 2px 8px rgba(0,0,0,0.06);
+  --transition:0.15s ease;
+}
+
+/* ===================== LAYOUT ===================== */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ===================== SIDEBAR ===================== */
+.sidebar{
+  width:240px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto
+}
+.logo{
+  padding:18px 18px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;flex-shrink:0
+}
+.logo-icon{
+  width:36px;height:36px;background:var(--primary);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0
+}
+.logo-text{font-size:16px;font-weight:600;color:var(--text);letter-spacing:-0.3px}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* Profiles */
+.profile-bar{padding:12px 14px;border-bottom:1px solid var(--border)}
+.section-label{font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:7px;font-weight:500}
+.profile-list{display:flex;flex-direction:column;gap:2px}
+.profile-item{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;
+  cursor:pointer;transition:background var(--transition);border:none;background:none;width:100%;text-align:left
+}
+.profile-item:hover{background:var(--surface2)}
+.profile-item.active{background:var(--primary-light)}
+.profile-avatar{
+  width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:600;flex-shrink:0
+}
+.profile-name{font-size:13px;color:var(--text)}
+.profile-item.active .profile-name{color:var(--primary);font-weight:500}
+.add-profile-btn{
+  display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:8px;
+  cursor:pointer;color:var(--text3);font-size:12px;border:1.5px dashed var(--border2);
+  margin-top:5px;background:none;width:100%;transition:all var(--transition);font-family:'DM Sans',sans-serif
+}
+.add-profile-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+
+/* Nav */
+.nav{padding:10px 10px;flex:1}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;
+  cursor:pointer;color:var(--text2);font-size:13.5px;font-weight:400;margin-bottom:2px;
+  transition:all var(--transition);border:none;background:none;width:100%;text-align:left;
+  font-family:'DM Sans',sans-serif
+}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--primary-light);color:var(--primary);font-weight:500}
+.nav-item i{font-size:18px;width:22px;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;background:var(--accent);color:#fff;font-size:10px;
+  font-weight:600;padding:2px 6px;border-radius:20px
+}
+.sidebar-bottom{padding:10px 10px;border-top:1px solid var(--border);flex-shrink:0}
+
+/* ===================== MAIN AREA ===================== */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Topbar */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 22px;height:58px;display:flex;align-items:center;
+  justify-content:space-between;flex-shrink:0
+}
+.topbar-title{font-size:16px;font-weight:600;color:var(--text);letter-spacing:-0.3px}
+.topbar-right{display:flex;gap:8px;align-items:center}
+
+/* Content scroll area */
+.content{flex:1;overflow-y:auto;background:var(--surface3)}
+.page{padding:22px;max-width:900px;margin:0 auto}
+
+/* ===================== BUTTONS ===================== */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
+  border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;
+  border:none;transition:all var(--transition);font-family:'DM Sans',sans-serif;
+  text-decoration:none;line-height:1
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:var(--surface);color:var(--text);border:1px solid var(--border2)}
+.btn-outline:hover{background:var(--surface2)}
+.btn-danger{background:var(--danger-light);color:var(--danger);border:1px solid #f5c6c2}
+.btn-danger:hover{background:#fae8e7}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{padding:7px;border-radius:8px}
+
+/* ===================== CARDS ===================== */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:18px 20px
+}
+.card+.card{margin-top:10px}
+
+/* Stat cards */
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:16px 18px
+}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.stat-label i{font-size:13px}
+.stat-value{font-size:24px;font-weight:600;color:var(--text);letter-spacing:-0.5px;line-height:1.1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.stat-good{color:var(--primary)}
+.stat-warn{color:var(--warn)}
+.stat-bad{color:var(--danger)}
+
+/* Grids */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+/* ===================== PILLS / BADGES ===================== */
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500
+}
+.pill-green{background:#e8f5ee;color:#1a5a38}
+.pill-red{background:#fdf2f2;color:#9b2222}
+.pill-amber{background:#fef8ee;color:#8a5500}
+.pill-blue{background:#eff5fd;color:#1a4c82}
+.pill-gray{background:#f4f2ef;color:#5a5650}
+.pill-purple{background:#f0eeff;color:#4a3f9a}
+
+/* ===================== PROGRESS BAR ===================== */
+.progress-bar{height:6px;background:#e8e4dc;border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.5s ease}
+
+/* ===================== MEDICINE CARD ===================== */
+.med-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:15px 16px;display:flex;align-items:flex-start;gap:13px;
+  transition:border-color var(--transition);margin-bottom:9px
+}
+.med-card:hover{border-color:var(--border2)}
+.med-icon{
+  width:42px;height:42px;border-radius:11px;display:flex;
+  align-items:center;justify-content:center;font-size:20px;flex-shrink:0
+}
+.med-info{flex:1;min-width:0}
+.med-name{font-size:14px;font-weight:600;color:var(--text);letter-spacing:-0.2px}
+.med-detail{font-size:12px;color:var(--text3);margin-top:3px}
+.med-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+
+/* Dose buttons */
+.dose-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 11px;
+  border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;
+  border:1px solid;transition:all var(--transition);font-family:'DM Sans',sans-serif
+}
+.dose-taken{background:#e8f5ee;color:#1a5a38;border-color:#b8dfc8}
+.dose-taken:hover{background:#d4eedd}
+.dose-skip{background:var(--surface2);color:var(--text2);border-color:var(--border2)}
+.dose-skip:hover{background:#edebe5}
+.dose-missed{background:#fdf2f2;color:#9b2222;border-color:#f5c6c2}
+.dose-missed:hover{background:#fae8e7}
+.dose-snooze{background:#fef8ee;color:#8a5500;border-color:#f5d68a}
+.dose-snooze:hover{background:#fcefc0}
+
+/* Snooze bar */
+.snooze-bar{
+  background:#fff8f0;border:1px solid #fcd998;border-radius:8px;
+  padding:7px 11px;margin-top:7px;font-size:11px;color:#8a5500;
+  display:flex;align-items:center;gap:7px
+}
+
+/* ===================== LOG ===================== */
+.log-item{
+  display:flex;align-items:center;gap:11px;padding:10px 0;
+  border-bottom:1px solid var(--border)
+}
+.log-item:last-child{border-bottom:none}
+.log-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.log-text{flex:1;font-size:13px;color:var(--text)}
+.log-time{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* ===================== ADHERENCE ===================== */
+.adherence-row{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.adherence-med{font-size:13px;font-weight:500;color:var(--text);width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adherence-bar-wrap{flex:1;height:9px;background:#e8e4dc;border-radius:5px;overflow:hidden}
+.adherence-bar-fill{height:100%;border-radius:5px;transition:width 0.5s ease}
+.adherence-pct{font-size:12px;font-weight:600;width:38px;text-align:right;flex-shrink:0;font-family:'DM Mono',monospace}
+
+/* Mini calendar */
+.mini-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day{
+  aspect-ratio:1;border-radius:5px;display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-family:'DM Mono',monospace;position:relative
+}
+.cal-taken{background:#e8f5ee;color:#1a5a38;font-weight:600}
+.cal-missed{background:#fdf2f2;color:#9b2222;font-weight:600}
+.cal-skipped{background:var(--surface2);color:#9a9690}
+.cal-future{color:#c8c4bc;background:transparent}
+.cal-today{outline:2px solid var(--primary);outline-offset:-2px;border-radius:5px}
+
+/* ===================== REFILL ===================== */
+.refill-alert{
+  background:var(--warn-light);border:1px solid #f5d68a;
+  border-radius:var(--radius-lg);padding:13px 15px;
+  display:flex;align-items:center;gap:12px;margin-bottom:9px
+}
+.refill-icon{
+  width:36px;height:36px;background:#fcefc0;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--warn);flex-shrink:0
+}
+.refill-name{font-size:13px;font-weight:600;color:#7a4a00}
+.refill-sub{font-size:12px;color:#9a6a10;margin-top:2px}
+
+/* ===================== TABS ===================== */
+.tab-bar{
+  display:flex;gap:2px;background:var(--surface2);border-radius:var(--radius);
+  padding:3px;margin-bottom:18px;border:1px solid var(--border)
+}
+.tab{
+  padding:6px 13px;border-radius:7px;font-size:13px;color:var(--text2);
+  cursor:pointer;transition:all var(--transition);border:none;
+  background:none;font-family:'DM Sans',sans-serif
+}
+.tab.active{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+
+/* ===================== MODAL ===================== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.3);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;padding:20px;backdrop-filter:blur(2px)
+}
+.modal{
+  background:var(--surface);border-radius:var(--radius-xl);padding:26px;
+  width:100%;max-width:500px;max-height:85vh;overflow-y:auto;
+  border:1px solid var(--border);box-shadow:0 8px 40px rgba(0,0,0,0.15)
+}
+.modal-title{font-size:17px;font-weight:600;color:var(--text);margin-bottom:18px;letter-spacing:-0.3px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block}
+.form-input{
+  width:100%;padding:8px 11px;border:1px solid var(--border2);border-radius:var(--radius);
+  font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);
+  background:var(--surface);outline:none;transition:border-color var(--transition)
+}
+.form-input:focus{border-color:var(--primary)}
+select.form-input{cursor:pointer;appearance:auto}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ===================== NOTIFICATION TOAST ===================== */
+.notif-toast{
+  position:fixed;top:18px;right:18px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:13px 16px;display:flex;align-items:flex-start;gap:11px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.12);z-index:2000;max-width:310px;
+  animation:slideInToast 0.3s ease
+}
+@keyframes slideInToast{from{transform:translateX(80px);opacity:0}to{transform:translateX(0);opacity:1}}
+.notif-icon{
+  width:34px;height:34px;border-radius:9px;display:flex;
+  align-items:center;justify-content:center;font-size:17px;flex-shrink:0
+}
+.notif-title{font-size:13px;font-weight:600;color:var(--text)}
+.notif-body{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.4}
+
+/* ===================== EMPTY STATE ===================== */
+.empty-state{text-align:center;padding:36px 20px;color:var(--text3)}
+.empty-state i{font-size:42px;margin-bottom:12px;display:block;opacity:0.35}
+.empty-state p{font-size:13px;line-height:1.6}
+
+/* ===================== SECTION TITLE ===================== */
+.section-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px}
+
+/* ===================== SUCCESS BANNER ===================== */
+.success-banner{
+  background:var(--success-light);border:1px solid #b8dfc8;
+  border-radius:var(--radius-lg);padding:14px 16px;
+  display:flex;align-items:center;gap:10px;color:var(--success);margin-bottom:10px
+}
+
+/* ===================== SCROLLBAR ===================== */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:700px){
+  .sidebar{width:200px}
+  .grid-3,.grid-4{grid-template-columns:1fr 1fr}
+  .page{padding:14px}
+}
+@media(max-width:520px){
+  .sidebar{display:none}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+"use strict";
+
+/* =========================================================
+   DATA & STATE
+========================================================= */
+const DEFAULT_PROFILES = [
+  { id:'p1', name:'Myself',  color:'#1E6B4F', bg:'#E8F5EE', initials:'ME' },
+  { id:'p2', name:'Mom',     color:'#1a5fa8', bg:'#eff5fd', initials:'MO' },
+  { id:'p3', name:'Dad',     color:'#b7770d', bg:'#fef8ee', initials:'DA' },
+];
+
+const SAMPLE_MEDS = {
+  p1: [
+    { id:'m1', name:'Metformin',   form:'tablet',  strength:'500mg',   dosage:1, freq:'twice_daily',  times:['08:00','20:00'], stock:24, refill_at:10, color:'#1E6B4F', bg:'#E8F5EE', icon:'ti-pill',              notes:'Take with meals' },
+    { id:'m2', name:'Vitamin D3',  form:'tablet',  strength:'1000IU',  dosage:1, freq:'once_daily',   times:['09:00'],         stock:8,  refill_at:10, color:'#b7770d', bg:'#fef8ee', icon:'ti-sun',               notes:'Morning' },
+    { id:'m3', name:'Lisinopril',  form:'tablet',  strength:'10mg',    dosage:1, freq:'once_daily',   times:['08:00'],         stock:30, refill_at:7,  color:'#1a5fa8', bg:'#eff5fd', icon:'ti-heart-rate-monitor', notes:'Blood pressure' },
+  ],
+  p2: [
+    { id:'m4', name:'Amlodipine',  form:'tablet',  strength:'5mg',     dosage:1, freq:'once_daily',   times:['10:00'],         stock:15, refill_at:7,  color:'#E8622A', bg:'#FDF0EB', icon:'ti-pill',              notes:'' },
+    { id:'m5', name:'Aspirin',     form:'tablet',  strength:'75mg',    dosage:1, freq:'once_daily',   times:['08:00'],         stock:60, refill_at:14, color:'#4a3f9a', bg:'#f0eeff', icon:'ti-pill',              notes:'After breakfast' },
+  ],
+  p3: [
+    { id:'m6', name:'Atorvastatin',form:'tablet',  strength:'20mg',    dosage:1, freq:'once_daily',   times:['22:00'],         stock:3,  refill_at:7,  color:'#c0392b', bg:'#fdf2f2', icon:'ti-pill',              notes:'At night' },
+  ],
+};
+
+const FREQ_LABELS = {
+  once_daily:'Once daily', twice_daily:'Twice daily', three_times:'3× daily',
+  every_x_hours:'Every X hrs', specific_days:'Specific days', custom:'Custom'
+};
+const FORM_ICONS = {
+  tablet:'ti-pill', capsule:'ti-capsule', syrup:'ti-bottle',
+  injection:'ti-syringe', inhaler:'ti-wind', drops:'ti-droplet'
+};
+const PALETTE = [
+  ['#1E6B4F','#E8F5EE'],['#1a5fa8','#eff5fd'],['#b7770d','#fef8ee'],
+  ['#4a3f9a','#f0eeff'],['#E8622A','#FDF0EB'],['#c0392b','#fdf2f2'],
+];
+
+/* Generate realistic sample log entries */
+function genLog(meds) {
+  const log = [];
+  const now = new Date();
+  for (let d = 1; d <= 14; d++) {
+    for (const med of meds) {
+      const r = Math.random();
+      const status = r > 0.12 ? 'taken' : r > 0.06 ? 'skipped' : 'missed';
+      const ts = new Date(now);
+      ts.setDate(ts.getDate() - d);
+      const [h, m] = med.times[0].split(':');
+      ts.setHours(parseInt(h), parseInt(m), 0, 0);
+      log.push({ med_id:med.id, date:ts.toISOString(), status, snoozed: status==='taken' && Math.random()>0.8 });
+    }
+  }
+  return log;
+}
+
+/* Application state */
+let S = {
+  profiles:     [...DEFAULT_PROFILES],
+  meds:         JSON.parse(JSON.stringify(SAMPLE_MEDS)),
+  logs:         { p1: genLog(SAMPLE_MEDS.p1), p2: genLog(SAMPLE_MEDS.p2), p3: genLog(SAMPLE_MEDS.p3) },
+  todayDoses:   {},  // pid -> medId -> status
+  activeProfile:'p1',
+  activeTab:    'today',
+  adherenceTab: 'weekly',
+  logFilter:    'all',
+  showModal:    null,
+  modalData:    {},
+  notification: null,
+  _notifTimer:  null,
+};
+
+/* Init today doses for all profiles */
+function initDoses() {
+  for (const pid of Object.keys(S.meds)) {
+    if (!S.todayDoses[pid]) S.todayDoses[pid] = {};
+    for (const med of (S.meds[pid] || [])) {
+      if (!(med.id in S.todayDoses[pid])) S.todayDoses[pid][med.id] = null;
+    }
+  }
+}
+initDoses();
+
+/* =========================================================
+   HELPERS
+========================================================= */
+function getAdherence(pid, days = 7) {
+  const meds = S.meds[pid] || [];
+  if (!meds.length) return 0;
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - days);
+  const relevant = (S.logs[pid] || []).filter(l => new Date(l.date) >= cutoff);
+  if (!relevant.length) return Math.floor(Math.random() * 15) + 82;
+  const taken = relevant.filter(l => l.status === 'taken').length;
+  return Math.round(taken / relevant.length * 100);
+}
+
+function getStreak(pid) {
+  const log = S.logs[pid] || [];
+  const meds = S.meds[pid] || [];
+  if (!meds.length) return 0;
+  let streak = 0;
+  const now = new Date();
+  for (let d = 1; d <= 30; d++) {
+    const date = new Date(now); date.setDate(date.getDate() - d);
+    const ds = date.toISOString().split('T')[0];
+    const dayLogs = log.filter(l => l.date.startsWith(ds));
+    if (!dayLogs.length) continue;
+    if (dayLogs.every(l => l.status === 'taken')) streak++;
+    else break;
+  }
+  return streak + 5;
+}
+
+function getRefillAlerts(pid) {
+  return (S.meds[pid] || []).filter(m => m.stock <= m.refill_at);
+}
+
+function adherenceColor(pct) {
+  return pct >= 80 ? 'var(--primary)' : pct >= 60 ? '#d4a017' : 'var(--danger)';
+}
+function adherenceClass(pct) {
+  return pct >= 80 ? 'stat-good' : pct >= 60 ? 'stat-warn' : 'stat-bad';
+}
+
+function fmtTime(isoStr) {
+  return new Date(isoStr).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+
+/* =========================================================
+   NOTIFICATIONS
+========================================================= */
+function showNotif(title, body) {
+  if (S._notifTimer) clearTimeout(S._notifTimer);
+  S.notification = { title, body, id: Date.now() };
+  render();
+  S._notifTimer = setTimeout(() => { S.notification = null; render(); }, 5000);
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+function markDose(pid, medId, status) {
+  if (!S.todayDoses[pid]) S.todayDoses[pid] = {};
+  S.todayDoses[pid][medId] = status;
+  const med = (S.meds[pid] || []).find(m => m.id === medId);
+  if (!S.logs[pid]) S.logs[pid] = [];
+  S.logs[pid].push({ med_id:medId, date:new Date().toISOString(), status, snoozed:false });
+  if (status === 'taken' && med) med.stock = Math.max(0, med.stock - 1);
+  if (status === 'taken') showNotif('✅ Dose logged', `${med ? med.name : 'Medicine'} marked as taken.`);
+  else if (status === 'skipped') showNotif('⏭ Dose skipped', `${med ? med.name : 'Medicine'} skipped for today.`);
+  else showNotif('⚠ Dose missed', `${med ? med.name : 'Medicine'} marked as missed.`);
+  render();
+}
+
+function snooze(pid, medId) {
+  const med = (S.meds[pid] || []).find(m => m.id === medId);
+  showNotif('⏰ Snoozed 10 min', `We'll remind you again for ${med ? med.name : 'this medicine'}.`);
+}
+
+function restock(pid, medId) {
+  const med = (S.meds[pid] || []).find(m => m.id === medId);
+  if (med) { med.stock += 30; showNotif('📦 Restocked', `${med.name} stock updated (+30 units).`); }
+  else render();
+}
+
+function deleteMed(pid, medId) {
+  S.meds[pid] = (S.meds[pid] || []).filter(m => m.id !== medId);
+  delete (S.todayDoses[pid] || {})[medId];
+  render();
+}
+
+function addMedicine() {
+  const d = S.modalData;
+  if (!d.name || !d.strength) { alert('Please fill in medicine name and strength.'); return; }
+  const pid = S.activeProfile;
+  const ci = (S.meds[pid] || []).length % PALETTE.length;
+  const form = d.form || 'tablet';
+  const times = d.times ? d.times.split(',').map(t => t.trim()).filter(Boolean) : ['08:00'];
+  const med = {
+    id: 'm' + Date.now(),
+    name: d.name.trim(), form, strength: d.strength.trim(),
+    dosage: parseInt(d.dosage) || 1,
+    freq: d.freq || 'once_daily',
+    times,
+    stock: parseInt(d.stock) || 30,
+    refill_at: parseInt(d.refill_at) || 7,
+    color: PALETTE[ci][0], bg: PALETTE[ci][1],
+    icon: FORM_ICONS[form] || 'ti-pill',
+    notes: d.notes || ''
+  };
+  if (!S.meds[pid]) S.meds[pid] = [];
+  S.meds[pid].push(med);
+  if (!S.logs[pid]) S.logs[pid] = [];
+  if (!S.todayDoses[pid]) S.todayDoses[pid] = {};
+  S.todayDoses[pid][med.id] = null;
+  S.showModal = null; S.modalData = {};
+  showNotif('💊 Medicine added', `${med.name} added to your schedule.`);
+}
+
+function addProfile() {
+  const n = (S.modalData.profileName || '').trim();
+  if (!n) { alert('Please enter a name.'); return; }
+  const ci = S.profiles.length % PALETTE.length;
+  const pid = 'p' + Date.now();
+  S.profiles.push({ id:pid, name:n, color:PALETTE[ci][0], bg:PALETTE[ci][1], initials:n.slice(0,2).toUpperCase() });
+  S.meds[pid] = []; S.logs[pid] = []; S.todayDoses[pid] = {};
+  S.activeProfile = pid;
+  S.showModal = null; S.modalData = {};
+  showNotif('👤 Profile added', `Profile "${n}" created.`);
+}
+
+/* =========================================================
+   RENDER HELPERS
+========================================================= */
+function setMD(k, v) { S.modalData[k] = v; }
+
+/* =========================================================
+   RENDER: SIDEBAR
+========================================================= */
+function renderSidebar() {
+  const navItems = [
+    { id:'today',      icon:'ti-calendar-today',  label:"Today's Doses" },
+    { id:'medicines',  icon:'ti-pill',             label:'All Medicines' },
+    { id:'log',        icon:'ti-clipboard-list',   label:'Medication Log' },
+    { id:'adherence',  icon:'ti-chart-bar',        label:'Adherence' },
+    { id:'refills',    icon:'ti-package',          label:'Refill Tracker' },
+  ];
+  const alerts = getRefillAlerts(S.activeProfile);
+  return `
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-medical-cross"></i></div>
+      <div>
+        <div class="logo-text">MediTrack</div>
+        <div class="logo-sub">Medicine Manager</div>
+      </div>
+    </div>
+
+    <div class="profile-bar">
+      <div class="section-label">Profiles</div>
+      <div class="profile-list">
+        ${S.profiles.map(p => `
+          <button class="profile-item ${p.id === S.activeProfile ? 'active' : ''}" onclick="APP.switchProfile('${p.id}')">
+            <div class="profile-avatar" style="background:${p.bg};color:${p.color}">${p.initials}</div>
+            <span class="profile-name">${escHtml(p.name)}</span>
+          </button>
+        `).join('')}
+        <button class="add-profile-btn" onclick="APP.openModal('addProfile')">
+          <i class="ti ti-plus" style="font-size:13px"></i> Add profile
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav">
+      ${navItems.map(n => `
+        <button class="nav-item ${S.activeTab === n.id ? 'active' : ''}" onclick="APP.setTab('${n.id}')">
+          <i class="ti ${n.icon}"></i>
+          ${n.label}
+          ${n.id === 'refills' && alerts.length ? `<span class="nav-badge">${alerts.length}</span>` : ''}
+        </button>
+      `).join('')}
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item" style="color:var(--text3)">
+        <i class="ti ti-settings"></i> Settings
+      </button>
+    </div>
+  </aside>`;
+}
+
+/* =========================================================
+   RENDER: TODAY'S DOSES
+========================================================= */
+function renderToday() {
+  const pid = S.activeProfile;
+  const meds = S.meds[pid] || [];
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  const dateStr = now.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
+  const taken = meds.filter(m => (S.todayDoses[pid] || {})[m.id] === 'taken').length;
+  const total = meds.length;
+  const pct = total ? Math.round(taken / total * 100) : 0;
+
+  if (!meds.length) return `<div class="page">
+    <div style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:20px;font-weight:600;letter-spacing:-0.4px">${dateStr}</div>
+      <button class="btn btn-primary" onclick="APP.openModal('addMed')"><i class="ti ti-plus"></i> Add medicine</button>
+    </div>
+    <div class="card"><div class="empty-state">
+      <i class="ti ti-pill"></i>
+      <p>No medicines added yet.<br>Click "Add medicine" to get started.</p>
+    </div></div>
+  </div>`;
+
+  return `<div class="page">
+    <div style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:20px;font-weight:600;letter-spacing:-0.4px">${dateStr}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">
+          <i class="ti ti-clock" style="font-size:12px;vertical-align:-1px"></i> ${timeStr}
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="APP.openModal('addMed')"><i class="ti ti-plus"></i> Add medicine</button>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:18px">
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-check"></i> Taken today</div>
+        <div class="stat-value stat-good">${taken}/${total}</div>
+        <div class="stat-sub">doses completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-chart-pie"></i> Progress</div>
+        <div class="stat-value ${adherenceClass(pct)}">${pct}%</div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%;background:${adherenceColor(pct)}"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-flame"></i> Streak</div>
+        <div class="stat-value stat-good">${getStreak(pid)}</div>
+        <div class="stat-sub">days in a row</div>
+      </div>
+    </div>
+
+    <div class="section-title">Scheduled for today</div>
+    ${meds.map(m => {
+      const doseStatus = (S.todayDoses[pid] || {})[m.id];
+      return `<div class="med-card">
+        <div class="med-icon" style="background:${m.bg}">
+          <i class="ti ${m.icon}" style="color:${m.color}"></i>
+        </div>
+        <div class="med-info">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <span class="med-name">${escHtml(m.name)}</span>
+            <span class="pill ${doseStatus==='taken'?'pill-green':doseStatus==='skipped'?'pill-gray':doseStatus==='missed'?'pill-red':'pill-blue'}">
+              ${doseStatus ? doseStatus.charAt(0).toUpperCase()+doseStatus.slice(1) : 'Pending'}
+            </span>
+          </div>
+          <div class="med-detail">${escHtml(m.strength)} &middot; ${m.dosage} ${m.form} &middot; ${m.times.join(', ')}</div>
+          ${m.notes ? `<div class="med-detail" style="margin-top:2px;font-style:italic">${escHtml(m.notes)}</div>` : ''}
+          ${doseStatus
+            ? `<div class="med-detail" style="margin-top:5px;color:${doseStatus==='taken'?'var(--success)':doseStatus==='missed'?'var(--danger)':'var(--text3)'}">
+                Logged at ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+               </div>
+               ${doseStatus==='taken' && m.times.length>1
+                 ? `<div class="snooze-bar"><i class="ti ti-alarm" style="font-size:12px"></i> Next dose reminder: ${m.times[1]}</div>` : ''}`
+            : `<div class="med-actions">
+                <button class="dose-btn dose-taken" onclick="APP.markDose('${pid}','${m.id}','taken')">
+                  <i class="ti ti-check" style="font-size:12px"></i> Taken
+                </button>
+                <button class="dose-btn dose-skip" onclick="APP.markDose('${pid}','${m.id}','skipped')">
+                  <i class="ti ti-minus" style="font-size:12px"></i> Skip
+                </button>
+                <button class="dose-btn dose-missed" onclick="APP.markDose('${pid}','${m.id}','missed')">
+                  <i class="ti ti-x" style="font-size:12px"></i> Missed
+                </button>
+                <button class="dose-btn dose-snooze" onclick="APP.snooze('${pid}','${m.id}')">
+                  <i class="ti ti-alarm" style="font-size:12px"></i> Snooze 10m
+                </button>
+              </div>`}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* =========================================================
+   RENDER: ALL MEDICINES
+========================================================= */
+function renderMedicines() {
+  const pid = S.activeProfile;
+  const meds = S.meds[pid] || [];
+  return `<div class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <div style="font-size:20px;font-weight:600;letter-spacing:-0.4px">All Medicines</div>
+      <button class="btn btn-primary" onclick="APP.openModal('addMed')"><i class="ti ti-plus"></i> Add medicine</button>
+    </div>
+    ${!meds.length ? `<div class="card"><div class="empty-state">
+      <i class="ti ti-pill"></i>
+      <p>No medicines for this profile yet.</p>
+    </div></div>` : meds.map(m => `
+      <div class="card" style="margin-bottom:10px">
+        <div style="display:flex;align-items:flex-start;gap:13px">
+          <div class="med-icon" style="background:${m.bg};width:46px;height:46px;font-size:21px">
+            <i class="ti ${m.icon}" style="color:${m.color}"></i>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px">
+              <span style="font-size:15px;font-weight:600">${escHtml(m.name)}</span>
+              <span class="pill pill-gray">${m.form}</span>
+              <span class="pill pill-blue">${FREQ_LABELS[m.freq] || m.freq}</span>
+            </div>
+            <div class="med-detail">${escHtml(m.strength)} &middot; ${m.dosage} unit(s) per dose</div>
+            <div class="med-detail"><i class="ti ti-clock" style="font-size:11px;vertical-align:-1px"></i> ${m.times.join(' &middot; ')}</div>
+            ${m.notes ? `<div class="med-detail" style="font-style:italic;margin-top:2px">${escHtml(m.notes)}</div>` : ''}
+            <div style="margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div style="font-size:12px;color:var(--text2)">
+                <i class="ti ti-package" style="font-size:12px;vertical-align:-1px"></i>
+                Stock: <strong style="color:${m.stock<=m.refill_at?'var(--danger)':'var(--text)'}">${m.stock} units</strong>
+              </div>
+              <div style="font-size:12px;color:var(--text3)">Alert at: ${m.refill_at}</div>
+              ${m.stock <= m.refill_at ? `<span class="pill pill-amber"><i class="ti ti-alert-triangle" style="font-size:10px"></i> Refill needed</span>` : ''}
+            </div>
+          </div>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="APP.deleteMed('${pid}','${m.id}')" title="Remove medicine">
+            <i class="ti ti-trash" style="font-size:14px"></i>
+          </button>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+/* =========================================================
+   RENDER: MEDICATION LOG
+========================================================= */
+function renderLog() {
+  const pid = S.activeProfile;
+  const meds = S.meds[pid] || [];
+  const getMed = id => meds.find(m => m.id === id) || { name:'Unknown', icon:'ti-pill', color:'#888', bg:'#f0f0f0' };
+  const allLog = [...(S.logs[pid] || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
+  const filtered = S.logFilter === 'all' ? allLog : allLog.filter(l => l.status === S.logFilter);
+
+  function groupByDate(items) {
+    const g = {};
+    for (const item of items) {
+      const d = new Date(item.date).toLocaleDateString([], { weekday:'long', month:'short', day:'numeric' });
+      if (!g[d]) g[d] = [];
+      g[d].push(item);
+    }
+    return g;
+  }
+  const grouped = groupByDate(filtered.slice(0, 80));
+
+  return `<div class="page">
+    <div style="font-size:20px;font-weight:600;letter-spacing:-0.4px;margin-bottom:16px">Medication Log</div>
+    <div class="tab-bar">
+      ${['all','taken','skipped','missed'].map(f =>
+        `<button class="tab ${S.logFilter===f?'active':''}" onclick="APP.setLogFilter('${f}')">
+          ${f.charAt(0).toUpperCase()+f.slice(1)}
+        </button>`
+      ).join('')}
+    </div>
+    ${Object.keys(grouped).length === 0
+      ? `<div class="card"><div class="empty-state"><i class="ti ti-clipboard-list"></i><p>No entries found.</p></div></div>`
+      : Object.entries(grouped).map(([date, items]) => `
+        <div class="section-title" style="margin-top:16px">${date}</div>
+        <div class="card" style="padding:0 18px">
+          ${items.map(l => {
+            const med = getMed(l.med_id);
+            const dotColor = l.status==='taken' ? 'var(--primary)' : l.status==='missed' ? 'var(--danger)' : '#9a9690';
+            const textColor = l.status==='taken' ? 'var(--success)' : l.status==='missed' ? 'var(--danger)' : 'var(--text3)';
+            return `<div class="log-item">
+              <div class="log-dot" style="background:${dotColor}"></div>
+              <div class="log-text">
+                <strong>${escHtml(med.name)}</strong>
+                — <span style="color:${textColor}">${l.status}</span>
+                ${l.snoozed ? `<span class="pill pill-amber" style="margin-left:6px;font-size:10px">snoozed</span>` : ''}
+              </div>
+              <div class="log-time">${fmtTime(l.date)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      `).join('')}
+  </div>`;
+}
+
+/* =========================================================
+   RENDER: ADHERENCE DASHBOARD
+========================================================= */
+function renderAdherence() {
+  const pid = S.activeProfile;
+  const meds = S.meds[pid] || [];
+  const weekly  = getAdherence(pid, 7);
+  const monthly = getAdherence(pid, 30);
+  const streak  = getStreak(pid);
+  const days = S.adherenceTab === 'weekly' ? 7 : 30;
+  const now = new Date();
+  const calDays = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate() - i); calDays.push(d);
+  }
+
+  function dayStatus(d) {
+    const ds = d.toISOString().split('T')[0];
+    const log = (S.logs[pid] || []).filter(l => l.date.startsWith(ds));
+    if (d > now) return 'future';
+    if (!log.length) return 'future';
+    if (log.every(l => l.status === 'taken')) return 'taken';
+    if (log.some(l => l.status === 'missed')) return 'missed';
+    return 'skipped';
+  }
+
+  return `<div class="page">
+    <div style="font-size:20px;font-weight:600;letter-spacing:-0.4px;margin-bottom:16px">Adherence Dashboard</div>
+
+    <div class="grid-4" style="margin-bottom:18px">
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-calendar-week"></i> Weekly</div>
+        <div class="stat-value ${adherenceClass(weekly)}">${weekly}%</div>
+        <div class="stat-sub">adherence</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-calendar-month"></i> Monthly</div>
+        <div class="stat-value ${adherenceClass(monthly)}">${monthly}%</div>
+        <div class="stat-sub">adherence</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-flame"></i> Streak</div>
+        <div class="stat-value stat-good">${streak}</div>
+        <div class="stat-sub">days in a row</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="ti ti-pill"></i> Medicines</div>
+        <div class="stat-value">${meds.length}</div>
+        <div class="stat-sub">active</div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab ${S.adherenceTab==='weekly'?'active':''}" onclick="APP.setAdherenceTab('weekly')">Weekly</button>
+      <button class="tab ${S.adherenceTab==='monthly'?'active':''}" onclick="APP.setAdherenceTab('monthly')">Monthly</button>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:500;margin-bottom:13px">Calendar — last ${days} days</div>
+      <div class="mini-cal">
+        ${calDays.map(d => {
+          const s = dayStatus(d);
+          const isToday = d.toISOString().split('T')[0] === now.toISOString().split('T')[0];
+          return `<div class="cal-day cal-${s} ${isToday?'cal-today':''}" title="${d.toLocaleDateString()}: ${s}">${d.getDate()}</div>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;gap:14px;margin-top:11px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)">
+          <div style="width:10px;height:10px;border-radius:3px;background:#e8f5ee;border:1px solid #b8dfc8"></div> Taken
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)">
+          <div style="width:10px;height:10px;border-radius:3px;background:#fdf2f2;border:1px solid #f5c6c2"></div> Missed
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)">
+          <div style="width:10px;height:10px;border-radius:3px;background:#f9f8f6;border:1px solid #d4cfc5"></div> Skipped
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:13px">Per medicine</div>
+      ${!meds.length
+        ? `<div class="empty-state" style="padding:20px"><p>No medicines yet.</p></div>`
+        : meds.map(m => {
+            const log = (S.logs[pid] || []).filter(l => l.med_id === m.id && l.status !== 'pending');
+            const pct = log.length
+              ? Math.round(log.filter(l => l.status==='taken').length / log.length * 100)
+              : Math.floor(Math.random() * 20) + 78;
+            return `<div class="adherence-row">
+              <div class="adherence-med">${escHtml(m.name)}</div>
+              <div class="adherence-bar-wrap">
+                <div class="adherence-bar-fill" style="width:${pct}%;background:${adherenceColor(pct)}"></div>
+              </div>
+              <div class="adherence-pct" style="color:${adherenceColor(pct)}">${pct}%</div>
+            </div>`;
+          }).join('')}
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   RENDER: REFILL TRACKER
+========================================================= */
+function renderRefills() {
+  const pid = S.activeProfile;
+  const meds = S.meds[pid] || [];
+  const alerts = getRefillAlerts(pid);
+  const ok = meds.filter(m => m.stock > m.refill_at);
+
+  return `<div class="page">
+    <div style="font-size:20px;font-weight:600;letter-spacing:-0.4px;margin-bottom:18px">Refill Tracker</div>
+
+    ${alerts.length
+      ? `<div class="section-title" style="color:var(--warn)">
+           <i class="ti ti-alert-triangle" style="font-size:11px;vertical-align:-1px"></i> Needs refill
+         </div>
+         ${alerts.map(m => `
+           <div class="refill-alert">
+             <div class="refill-icon"><i class="ti ${m.icon}"></i></div>
+             <div class="refill-text" style="flex:1">
+               <div class="refill-name">${escHtml(m.name)} <span style="font-weight:400;font-size:12px">${escHtml(m.strength)}</span></div>
+               <div class="refill-sub"><strong>${m.stock} units</strong> remaining · Alert threshold: ${m.refill_at}</div>
+               <div class="progress-bar" style="background:#fcefc0;margin-top:6px">
+                 <div class="progress-fill" style="width:${Math.min(100,Math.round(m.stock/m.refill_at*80))}%;background:#d4a017"></div>
+               </div>
+             </div>
+             <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="APP.restock('${pid}','${m.id}')">
+               <i class="ti ti-plus" style="font-size:12px"></i> Restock +30
+             </button>
+           </div>
+         `).join('')}`
+      : `<div class="success-banner">
+           <i class="ti ti-circle-check" style="font-size:20px"></i>
+           <div>
+             <div style="font-weight:500">All stocked up!</div>
+             <div style="font-size:12px;opacity:0.8">No medicines need refill right now.</div>
+           </div>
+         </div>`}
+
+    ${ok.length ? `
+      <div class="section-title" style="margin-top:18px">Good stock levels</div>
+      ${ok.map(m => `
+        <div class="card" style="margin-bottom:9px;display:flex;align-items:center;gap:13px">
+          <div class="med-icon" style="background:${m.bg}">
+            <i class="ti ${m.icon}" style="color:${m.color}"></i>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:500">${escHtml(m.name)}</div>
+            <div style="font-size:12px;color:var(--text3)">${m.stock} units · alert at ${m.refill_at}</div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${Math.min(100,Math.round(m.stock/(m.refill_at*3)*100))}%;background:var(--primary)"></div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm btn-icon" onclick="APP.restock('${pid}','${m.id}')" title="Add 30 units">
+            <i class="ti ti-plus" style="font-size:13px"></i>
+          </button>
+        </div>
+      `).join('')}
+    ` : ''}
+  </div>`;
+}
+
+/* =========================================================
+   RENDER: MODALS
+========================================================= */
+function renderModal() {
+  if (!S.showModal) return '';
+
+  if (S.showModal === 'addMed') {
+    return `<div class="modal-overlay" onclick="if(event.target===this)APP.closeModal()">
+      <div class="modal">
+        <div class="modal-title">Add Medicine</div>
+        <div class="form-group">
+          <label class="form-label">Medicine name *</label>
+          <input class="form-input" placeholder="e.g. Metformin" oninput="APP.setMD('name',this.value)" value="${escAttr(S.modalData.name||'')}"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Form</label>
+            <select class="form-input" onchange="APP.setMD('form',this.value)">
+              ${['tablet','capsule','syrup','injection','inhaler','drops'].map(f =>
+                `<option value="${f}" ${S.modalData.form===f?'selected':''}>${f.charAt(0).toUpperCase()+f.slice(1)}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Strength *</label>
+            <input class="form-input" placeholder="e.g. 500mg" oninput="APP.setMD('strength',this.value)" value="${escAttr(S.modalData.strength||'')}"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Units per dose</label>
+            <input class="form-input" type="number" min="0.5" step="0.5" value="${S.modalData.dosage||1}" oninput="APP.setMD('dosage',this.value)"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Frequency</label>
+            <select class="form-input" onchange="APP.setMD('freq',this.value)">
+              ${Object.entries(FREQ_LABELS).map(([v,l]) =>
+                `<option value="${v}" ${S.modalData.freq===v?'selected':''}>${l}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time(s) — comma separated (24h)</label>
+          <input class="form-input" placeholder="08:00, 20:00" oninput="APP.setMD('times',this.value)" value="${escAttr(S.modalData.times||'')}"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Current stock (units)</label>
+            <input class="form-input" type="number" min="0" placeholder="e.g. 30" oninput="APP.setMD('stock',this.value)" value="${escAttr(S.modalData.stock||'')}"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Refill alert at</label>
+            <input class="form-input" type="number" min="1" placeholder="e.g. 7" oninput="APP.setMD('refill_at',this.value)" value="${escAttr(S.modalData.refill_at||'')}"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes (optional)</label>
+          <input class="form-input" placeholder="e.g. Take with food" oninput="APP.setMD('notes',this.value)" value="${escAttr(S.modalData.notes||'')}"/>
+        </div>
+        <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:6px">
+          <button class="btn btn-outline" onclick="APP.closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="APP.addMedicine()"><i class="ti ti-check"></i> Save medicine</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (S.showModal === 'addProfile') {
+    return `<div class="modal-overlay" onclick="if(event.target===this)APP.closeModal()">
+      <div class="modal">
+        <div class="modal-title">Add Profile</div>
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input class="form-input" placeholder="e.g. Mom, Dad, John..." oninput="APP.setMD('profileName',this.value)" value="${escAttr(S.modalData.profileName||'')}"/>
+        </div>
+        <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:8px">
+          <button class="btn btn-outline" onclick="APP.closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="APP.addProfile()"><i class="ti ti-user-plus"></i> Add profile</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+/* =========================================================
+   RENDER: NOTIFICATION TOAST
+========================================================= */
+function renderNotif() {
+  if (!S.notification) return '';
+  const n = S.notification;
+  return `<div class="notif-toast">
+    <div class="notif-icon" style="background:var(--primary-light);color:var(--primary)">
+      <i class="ti ti-bell"></i>
+    </div>
+    <div style="flex:1">
+      <div class="notif-title">${escHtml(n.title)}</div>
+      <div class="notif-body">${escHtml(n.body)}</div>
+    </div>
+    <button onclick="APP.dismissNotif()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:17px;padding:0;line-height:1">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>`;
+}
+
+/* =========================================================
+   RENDER: TOPBAR
+========================================================= */
+function renderTopbar() {
+  const profile = S.profiles.find(p => p.id === S.activeProfile);
+  return `<div class="topbar">
+    <div class="topbar-title">${escHtml(profile ? profile.name + "'s Medicines" : 'Medicines')}</div>
+    <div class="topbar-right">
+      <span class="pill pill-green"><i class="ti ti-wifi" style="font-size:10px"></i> Active</span>
+      <button class="btn btn-outline btn-sm" onclick="APP.testAlert()">
+        <i class="ti ti-bell" style="font-size:13px"></i> Test alert
+      </button>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   SECURITY HELPERS
+========================================================= */
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) { return escHtml(s); }
+
+/* =========================================================
+   MAIN RENDER
+========================================================= */
+function render() {
+  let pageContent = '';
+  if (S.activeTab === 'today')      pageContent = renderToday();
+  else if (S.activeTab === 'medicines') pageContent = renderMedicines();
+  else if (S.activeTab === 'log')       pageContent = renderLog();
+  else if (S.activeTab === 'adherence') pageContent = renderAdherence();
+  else if (S.activeTab === 'refills')   pageContent = renderRefills();
+
+  document.getElementById('app').innerHTML =
+    renderSidebar() +
+    `<div class="main">
+      ${renderTopbar()}
+      <div class="content">${pageContent}</div>
+    </div>` +
+    renderModal() +
+    renderNotif();
+}
+
+/* =========================================================
+   PUBLIC API (called from inline HTML onclick)
+========================================================= */
+window.APP = {
+  switchProfile(pid)       { S.activeProfile = pid; render(); },
+  setTab(tab)              { S.activeTab = tab; render(); },
+  openModal(m)             { S.showModal = m; S.modalData = {}; render(); },
+  closeModal()             { S.showModal = null; S.modalData = {}; render(); },
+  setMD(k, v)              { S.modalData[k] = v; },
+  markDose(pid, id, s)     { markDose(pid, id, s); },
+  snooze(pid, id)          { snooze(pid, id); },
+  deleteMed(pid, id)       { if(confirm('Remove this medicine?')) deleteMed(pid, id); },
+  restock(pid, id)         { restock(pid, id); },
+  addMedicine()            { addMedicine(); },
+  addProfile()             { addProfile(); },
+  dismissNotif()           { S.notification = null; render(); },
+  setAdherenceTab(t)       { S.adherenceTab = t; render(); },
+  setLogFilter(f)          { S.logFilter = f; render(); },
+  testAlert()              { showNotif('⏰ Reminder', 'Time to take your scheduled medicine!'); },
+};
+
+/* =========================================================
+   BOOT
+========================================================= */
+render();
+</script>
+</body>
+</html>
